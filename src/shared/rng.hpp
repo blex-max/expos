@@ -21,7 +21,7 @@
 //
 // A Marsaglia multiply-with-carry generator, whatever that means.
 // State is three uint64s against mt19937's ~2.5 KB, which may help
-// keep the L1 cache hot for expos.
+// keep the cache warm for expos.
 class Mwc192 {
  public:
   using result_type = std::uint64_t;
@@ -51,8 +51,6 @@ class Mwc192 {
     x = splitmix64();
     y = splitmix64();
     c = 1;
-    // Holds trivially for c = 1, and is the invariant to re-check if anyone
-    // ever derives c from the seed as well.
     assert (c > 0 && c < MWC_A2 - 1);
   }
 

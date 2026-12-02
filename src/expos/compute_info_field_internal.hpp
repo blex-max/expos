@@ -1,7 +1,6 @@
 #pragma once
 
-// Declarations for compute_info_field.cpp internals kept out of
-// compute_info_field.hpp's public surface, exposed only for testing.
+// Declarations exposed only for testing.
 // Include from compute_info_field.cpp and its test suite only.
 
 #include <cstdint>

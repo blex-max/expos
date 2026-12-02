@@ -42,10 +42,10 @@ struct SubsampleScratch {
   std::vector<T> subsampleBuf;
 };
 
-// Per-run mutable state for the Monte-Carlo statistics: the shared RNG stream
-// and one scratch per statistic. Built once for the whole record loop, so the
+// Per-run mutable state for the Monte-Carlo statistics.
+// Built once for the entire record loop, so the
 // buffers reach a high-water mark and stop reallocating. A new Monte-Carlo
-// statistic adds a scratch here alongside its compute_ function and registry
+// statistic should add a scratch buffer here alongside its compute_ function and registry
 // row.
 struct McState {
   Mwc192 rng;
@@ -122,18 +122,15 @@ struct VariantStatField {
   int nValues;  // number of Float subfields
 };
 
-// One subfield result: either a value, XOR the reason it is missing.
-// Reasons stay as enums this far down; they are rendered into EXPOS_SKIP
-// tokens at encode time.
+// One subfield result
 struct StatValue {
   std::optional<double> value;
   std::optional<StatSkipReason> reason;
 };
 
-// A compute function returns either one StatValue per subfield, or a single
-// reason the whole statistic is missing.
 using ValuesOrSkip =
     std::expected<std::vector<StatValue>, StatSkipReason>;
+// shared signature for statistic compute functions
 using ComputeFn = ValuesOrSkip (*) (
     const VariantStatInputs&, const StatContext&
 );

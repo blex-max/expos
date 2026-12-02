@@ -1,3 +1,4 @@
+// Encode info fields to VCF via htslib writer interface.
 #pragma once
 
 #include <htslib/vcf.h>
@@ -12,10 +13,6 @@
 
 // --- rendering computed statistics into VCF INFO fields --- //
 
-// The only layer that talks to htslib's VCF writer. Keeping it separate is
-// what lets compute_info_field.hpp stay free of <htslib/vcf.h>, so the
-// statistics can be computed and tested without a VCF in play.
-
 // Append the ##INFO header line for one statistic.
 VoidOrErr register_variant_stat_header (
     bcf_hdr_t* hdr, const VariantStat& stat
@@ -29,18 +26,16 @@ std::vector<StatValue> stat_all_missing (
     const VariantStatField& field, StatSkipReason reason
 );
 
-// Write a statistic's per-subfield values to `rec` as its Float INFO field.
-// Missing subfields become VCF missing values. `values.size()` must equal
-// `field.nValues`.
+// Write per-subfield values to `rec` as Float INFO fields.
+// Missing subfields are encoded as missing per VCF format spec.
+// `values.size()` must equal `field.nValues`.
 VoidOrErr encode_variant_stat (
     bcf_hdr_t* hdr, bcf1_t* rec, const VariantStatField& field,
     const std::vector<StatValue>& values
 );
 
-// Deduplicated Skips for the missing subfields of `values`, scoped to the
-// statistic. The dedupe is what collapses a whole-statistic skip to a single
-// entry, since every subfield of a stat_all_missing() result carries the
-// same reason.
+// Deduplicated Skips for missing subfields of `values`, scoped to the
+// statistic. Collapses whole statistic skips to a single entry
 std::vector<Skip> stat_skips (
     const VariantStatField& field,
     const std::vector<StatValue>& values

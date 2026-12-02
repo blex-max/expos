@@ -125,9 +125,6 @@ struct PileupContext {
   PileupContext (const PileupContext&) = delete;
   PileupContext& operator= (const PileupContext&) = delete;
 
-  // virtual: ForwardPileupIterator destroys the context
-  // through this type, so a derived context must get its
-  // own destructor run.
   virtual ~PileupContext();
 };
 
@@ -214,9 +211,9 @@ using AdvResOrErr =
 // noCoverage park sits on the next covered position, so its
 // span is typically non-empty but belongs to a different
 // locus; an exhausted park sits on the end sentinel. Only a
-// `success` guarantees a view of the locus asked for.
+// `success` guarantees a view of the locus requested.
 //
-// The span aliases plpIt's internal buffer, and so is
+// The span aliases the internal buffer, and so is
 // invalidated by the next try_advance_pileup on the same
 // iterator.
 using PileupView = std::span<const bam_pileup1_t>;
